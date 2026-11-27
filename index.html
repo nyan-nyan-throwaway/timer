@@ -43,9 +43,9 @@ h2{font-size:22px;font-weight:600;margin-bottom:14px}
 .pw{position:relative;z-index:4;display:block;width:100%;max-width:165px;justify-self:end;background:none;border:0;padding:0;cursor:pointer;border-radius:24px;-webkit-tap-highlight-color:transparent}
 .pw.r{justify-self:start}
 .frames{position:relative;display:block}
-.frames img{display:block;width:100%;height:auto;visibility:hidden;-webkit-user-drag:none;user-select:none}
+.frames img{display:block;width:100%;height:auto;opacity:0;-webkit-user-drag:none;user-select:none;transform:translateZ(0);backface-visibility:hidden}
 .frames img+img{position:absolute;inset:0}
-.frames img.on{visibility:visible}
+.frames img.on,.frames img[data-f=base]{opacity:1}
 .tag{display:block;width:max-content;margin:4px auto 0;padding:2px 12px;border-radius:99px;font:600 14px/1.5 Fredoka,sans-serif;color:#fff}
 .pw.l .tag{background:var(--blueD)}.pw.r .tag{background:var(--pinkD)}
 @media(max-width:600px){.tag{font-size:12px;padding:1px 8px}}
@@ -594,14 +594,14 @@ const DEF_ART=side=>Object.fromEntries(FRS.map(f=>[f,`art/${side}${f==='base'?''
 const PUP={L:{talkUntil:0,happy:false,blinkUntil:0,nextBlink:Date.now()+1500,mouth:false,nextFlap:0,shown:'base'},R:{talkUntil:0,happy:false,blinkUntil:0,nextBlink:Date.now()+3200,mouth:false,nextFlap:0,shown:'base'}};
 const okA=x=>typeof x==='string'&&(/^art\/(left|right)(-(blink|talk|talkblink))?\.png$/.test(x)||x.startsWith('blob:'));
 const artNow={L:null,R:null};
-function fillBox(box,u){if(!box||!u)return;box.innerHTML='';for(const f of FRS){if(!okA(u[f]))continue;const im=box.ownerDocument.createElement('img');im.src=new URL(u[f],location.href).href;im.alt='';im.draggable=false;im.dataset.f=f;if(f==='base')im.className='on';box.appendChild(im)}}
+function fillBox(box,u){if(!box||!u)return;box.innerHTML='';for(const f of FRS){if(!okA(u[f]))continue;const im=box.ownerDocument.createElement('img');im.decoding='sync';im.src=new URL(u[f],location.href).href;im.alt='';im.draggable=false;im.dataset.f=f;if(f==='base')im.className='on';box.appendChild(im);if(im.decode)im.decode().catch(()=>{})}}
 function renderArt(){const a=(S.info&&S.info.art)||{};for(const [s,k] of [['L','left'],['R','right']]){let u=a[k]&&typeof a[k]==='object'?a[k]:DEF_ART(k);if(!okA(u.base))u=DEF_ART(k);const key=FRS.map(f=>okA(u[f])?u[f]:'').join('|');if(artKey[s]===key)continue;artKey[s]=key;artNow[s]=u;fillBox($('fr'+s),u);fillBox(mini('mfr'+s),u);PUP[s].shown=null}}
 function frameTick(){const now=Date.now();for(const s of ['L','R']){const p=PUP[s],box=$('fr'+s);if(!box||!box.children.length)continue;
   if(now>p.nextBlink){p.blinkUntil=now+150;p.nextBlink=now+(Math.random()<.15?300:2600+Math.random()*4200)}
   const talking=now<p.talkUntil;if(talking){if(now>p.nextFlap){p.mouth=!p.mouth;p.nextFlap=now+(p.mouth?140+Math.random()*110:90+Math.random()*90)}}else p.mouth=false;
   const closed=now<p.blinkUntil||($('pw'+s).classList.contains('talk')&&p.happy);
   const want=p.mouth?(closed?'talkblink':'talk'):(closed?'blink':'base');
-  const have=f=>!!box.querySelector(`img[data-f="${f}"]`);
+  const have=f=>{const i=box.querySelector(`img[data-f="${f}"]`);return !!i&&i.complete&&i.naturalWidth>0};
   const f=want==='talkblink'?(have('talkblink')?'talkblink':have('talk')?'talk':have('blink')?'blink':'base'):have(want)?want:'base';
   const mb=mini('mfr'+s);
   if(f!==p.shown||(mb&&mb.dataset.shown!==f)){p.shown=f;for(const bx of [box,mb])if(bx){bx.dataset.shown=f;for(const im of bx.children)im.classList.toggle('on',im.dataset.f===f)}}}}
