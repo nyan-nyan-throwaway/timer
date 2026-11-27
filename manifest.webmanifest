@@ -1,0 +1,23 @@
+{
+ "name": "BAU BAU Immersion Timer",
+ "short_name": "BAU BAU",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fff7fb",
+ "theme_color": "#ffd0e3",
+ "icons": [
+  {
+   "src": "art/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "art/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
